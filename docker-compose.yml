@@ -1,0 +1,32 @@
+version: "3.8"
+
+services:
+  server:
+    build: .
+    ports:
+      - "50051:50051"
+    environment:
+      DB_URL: postgres://taskgrpc:taskgrpc@postgres:5432/taskgrpc?sslmode=disable
+      GRPC_PORT: "50051"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: taskgrpc
+      POSTGRES_PASSWORD: taskgrpc
+      POSTGRES_DB: taskgrpc
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskgrpc"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pgdata:

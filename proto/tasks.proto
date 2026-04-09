@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package tasks;
+
+option go_package = "github.com/vadim/taskgrpc/proto";
+
+import "google/protobuf/timestamp.proto";
+
+service TaskService {
+  rpc CreateTask(CreateTaskRequest) returns (Task);
+  rpc GetTask(GetTaskRequest) returns (Task);
+  rpc ListTasks(ListTasksRequest) returns (ListTasksResponse);
+  rpc UpdateStatus(UpdateStatusRequest) returns (Task);
+  rpc DeleteTask(DeleteTaskRequest) returns (Empty);
+}
+
+message Task {
+  int64 id = 1;
+  string title = 2;
+  string description = 3;
+  string status = 4; // "todo", "in_progress", "done"
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message CreateTaskRequest {
+  string title = 1;
+  string description = 2;
+}
+
+message GetTaskRequest {
+  int64 id = 1;
+}
+
+message ListTasksRequest {
+  string status = 1; // фильтр, пустая строка = все
+}
+
+message ListTasksResponse {
+  repeated Task tasks = 1;
+}
+
+message UpdateStatusRequest {
+  int64 id = 1;
+  string status = 2;
+}
+
+message DeleteTaskRequest {
+  int64 id = 1;
+}
+
+message Empty {}
